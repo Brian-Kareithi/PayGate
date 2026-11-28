@@ -1,0 +1,67 @@
+# Used by Coolify as-is. For local runs, docker-compose.override.yml is picked up automatically
+# and publishes the API on http://localhost:8010.
+x-app-env: &app-env
+  # Every ${VAR} here shows up in Coolify's Environment Variables tab. Locally they come from .env.
+  DATABASE_URL: postgresql+asyncpg://paygate:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@db:5432/paygate
+  REDIS_URL: redis://redis:6379/0
+  PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:?set PUBLIC_BASE_URL}
+  CALLBACK_TOKEN: ${CALLBACK_TOKEN:?set CALLBACK_TOKEN}
+  DARAJA_ENV: ${DARAJA_ENV:-sandbox}
+  DARAJA_CONSUMER_KEY: ${DARAJA_CONSUMER_KEY:?set DARAJA_CONSUMER_KEY}
+  DARAJA_CONSUMER_SECRET: ${DARAJA_CONSUMER_SECRET:?set DARAJA_CONSUMER_SECRET}
+  DARAJA_SHORTCODE: ${DARAJA_SHORTCODE:-174379}
+  DARAJA_PASSKEY: ${DARAJA_PASSKEY:?set DARAJA_PASSKEY}
+  DEFAULT_RATE_LIMIT_PER_MIN: ${DEFAULT_RATE_LIMIT_PER_MIN:-60}
+
+services:
+  api:
+    build: .
+    restart: unless-stopped
+    environment: *app-env
+    expose: ["8000"]
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  worker:
+    build: .
+    command: ["arq", "app.worker.WorkerSettings"]
+    restart: unless-stopped
+    environment: *app-env
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: paygate
+      POSTGRES_DB: paygate
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U paygate -d paygate"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: [redisdata:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:
+  redisdata:

@@ -1,0 +1,9 @@
+fastapi==0.165.0
+uvicorn[standard]==0.54.0
+SQLAlchemy[asyncio]==2.1.9
+asyncpg==0.32.0
+pydantic==2.14.4
+pydantic-settings==2.16.3
+httpx==0.29.0
+redis==5.3.1
+arq==0.28.0
