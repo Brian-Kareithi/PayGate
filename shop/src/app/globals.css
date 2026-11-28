@@ -1,0 +1,117 @@
+@import "tailwindcss";
+
+/* Lock the app to the window only when there's room for it (wide and tall enough); otherwise the page scrolls. */
+@custom-variant fit (@media (min-width: 64rem) and (min-height: 680px));
+
+/* Palette taken from kikoy and kanga cloth: indigo, marigold, and M-Pesa green for money moments only. */
+:root {
+  --background: #e6e9f1; /* mist */
+  --foreground: #1b2340; /* indigo ink */
+  --muted: #5d6585;
+  --card: #ffffff;
+  --line: #e1e4ee;
+  --bar: #1b2340;
+  --indigo: #3346b8;
+  --indigo-soft: #e3e6f7;
+  --marigold: #f4b23e;
+  --marigold-soft: #fdf0d6;
+  --pay: #128a47;
+  --pay-ink: #ffffff;
+  --pay-soft: #dcf1e4;
+  --danger: #b8323f;
+  --danger-soft: #f8e1e3;
+  /* Indigo-tinted lift so surfaces float off the mist rather than sit in grey fog. */
+  --shadow-float: 0 1px 2px rgb(27 35 64 / 0.06), 0 10px 28px -8px rgb(27 35 64 / 0.22);
+  --shadow-lift: 0 2px 4px rgb(27 35 64 / 0.08), 0 18px 36px -10px rgb(27 35 64 / 0.3);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0f1324;
+    --foreground: #e8eaf2;
+    --muted: #9ba2c0;
+    --card: #1b2140;
+    --line: #2b3354;
+    --bar: #252e5a;
+    --indigo: #8d9bf0;
+    --indigo-soft: #262f5c;
+    --marigold: #f6c160;
+    --marigold-soft: #3a3020;
+    --pay: #2fb66a;
+    --pay-ink: #06170d;
+    --pay-soft: #163526;
+    --danger: #f07a85;
+    --danger-soft: #3d1d24;
+    --shadow-float: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 12px 30px -8px rgb(0 0 0 / 0.6);
+    --shadow-lift: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 20px 40px -10px rgb(0 0 0 / 0.7);
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-card: var(--card);
+  --color-line: var(--line);
+  --color-bar: var(--bar);
+  --color-indigo: var(--indigo);
+  --color-indigo-soft: var(--indigo-soft);
+  --color-marigold: var(--marigold);
+  --color-marigold-soft: var(--marigold-soft);
+  --color-pay: var(--pay);
+  --color-pay-ink: var(--pay-ink);
+  --color-pay-soft: var(--pay-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --shadow-float: var(--shadow-float);
+  --shadow-lift: var(--shadow-lift);
+  --font-sans: var(--font-bricolage);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-bricolage), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--indigo);
+  outline-offset: 2px;
+}
+
+/* The one orchestrated moment: product cards settle in on first load. */
+@keyframes tile-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.tile-in {
+  animation: tile-in 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tile-in { animation: none; }
+}
+
+/* Indeterminate bar while waiting for the customer's PIN. */
+@keyframes pending {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(300%); }
+}
+
+/* The cart floats as one receipt, zig-zag edge included, so its shadow follows the cut. */
+.receipt-float {
+  filter: drop-shadow(0 1px 1px rgb(27 35 64 / 0.08)) drop-shadow(0 12px 20px rgb(27 35 64 / 0.16));
+}
+@media (prefers-color-scheme: dark) {
+  .receipt-float { filter: drop-shadow(0 14px 24px rgb(0 0 0 / 0.55)); }
+}
+
+/* Receipt edge: a zig-zag cut, drawn as flat triangles via an SVG mask. */
+.receipt-edge {
+  height: 10px;
+  flex-shrink: 0;
+  background: var(--card);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10'%3E%3Cpath d='M0 0h16L8 10z'/%3E%3C/svg%3E") 0 0 / 16px 10px repeat-x;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10'%3E%3Cpath d='M0 0h16L8 10z'/%3E%3C/svg%3E") 0 0 / 16px 10px repeat-x;
+}
